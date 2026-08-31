@@ -1,7 +1,7 @@
 {
     "name": "vscode-inline-bookmarks",
-    "displayName": "Inline Bookmarks",
-    "description": "Customizable Inline Bookmarks",
+    "displayName": "Inline Bookmarks (gs-giuliano fork)",
+    "description": "Customizable Inline Bookmarks - fork with filter-view fix and Go to Symbol integration",
     "version": "0.1.0",
     "license": "GPLv3",
     "keywords": [
@@ -17,7 +17,7 @@
         "navigation",
         "highlight"
     ],
-    "publisher": "tintinweb",
+    "publisher": "gs-giuliano",
     "icon": "images/icon.png",
     "engines": {
         "vscode": "^1.30.0"
