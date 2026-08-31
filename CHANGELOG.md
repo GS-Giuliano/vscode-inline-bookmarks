@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+- fix: "Filter View" always emptied the bookmarks tree - the word-filter regex was being tested against file (branch) nodes, which have no `label`, hiding every file whenever a filter was active. The filter now only matches bookmark (leaf) labels and keeps a file if any of its bookmarks match - #59
+- new: `@`-tagged bookmark comments are now exposed as document symbols, so they show up (and can be fuzzy-filtered) via VS Code's native **Go to Symbol in File** command (`Ctrl+Shift+O` / `Cmd+Shift+O`)
+  - option: `inline-bookmarks.view.enableSymbols` default: `true`
+
 ## 0.1.0
 - fix: VSCode 1.72.0 introduced an incompatibility raising the error: 'Extension tintinweb.vscode-inline-bookmarks has provided an invalid tree item.' - #56 #57
 - new: Optionally, hide items from the bookmarks view that are excluded by a downstream `.gitignore` file (requires reload)

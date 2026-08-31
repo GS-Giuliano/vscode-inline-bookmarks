@@ -193,6 +193,26 @@ class InlineBookmarksCtrl {
         this.saveToWorkspace(); //update workspace
     }
 
+    /*
+    Bookmarks for a single document, independent of the workspace-wide `this.bookmarks` cache.
+    Used by InlineBookmarksSymbolProvider to expose @-tagged comments as document symbols so
+    they show up (and can be fuzzy-filtered) in VS Code's native "Go to Symbol in File" (Ctrl+Shift+O).
+    */
+    getBookmarksForDocument(document) {
+        if (!document || this._extensionIsBlacklisted(document.fileName)) return [];
+
+        let results = [];
+        for (var style in this.words) {
+            if (!this.words.hasOwnProperty(style) || this.words[style].length == 0 || this._wordIsOnIgnoreList(this.words[style])) {
+                continue;
+            }
+            this._findWords(document, this.words[style]).forEach(loc => {
+                results.push({ text: loc.text.trim(), range: loc.range, style: style });
+            });
+        }
+        return results;
+    }
+
     async updateBookmarks(document) {
         if (!document || document.fileName.startsWith("extension-output-")) return;
 
@@ -584,10 +604,23 @@ class InlineBookmarkTreeDataProvider {
         }
 
         if (this.filterTreeViewWords && this.filterTreeViewWords.length) {
-            elements = elements.filter(e => this.filterTreeViewWords.some(rx => new RegExp(rx, 'g').test(e.label)));
+            elements = elements.filter(e => this._matchesWordFilter(e));
         }
 
         return elements;
+    }
+
+    /*
+    Word filter only makes sense against bookmark (leaf) labels. Applying the regex
+    test to file (branch) nodes always failed because those nodes have no `label`,
+    which hid every file whenever a filter was active. Branch nodes are now kept if
+    any of their bookmark children match instead of being tested themselves.
+    */
+    _matchesWordFilter(element) {
+        if (element.type === NodeType.LOCATION) {
+            return this.filterTreeViewWords.some(rx => new RegExp(rx, 'g').test(element.label));
+        }
+        return this.model.getChildren(element).some(child => this._matchesWordFilter(child));
     }
     /** other methods */
 
@@ -605,8 +638,37 @@ class InlineBookmarkTreeDataProvider {
 }
 
 
+/*
+Exposes @-tagged bookmark comments as vscode.DocumentSymbols so they appear alongside
+regular code symbols (functions, classes, ...) in the native "Go to Symbol in File"
+picker (Ctrl+Shift+O). That picker already offers fuzzy filtering, so this gives
+bookmarks a filterable list "for free" without introducing a separate/custom filter UI.
+It only feeds that symbol list - it does not alter bookmark decoration/tree-view behavior.
+*/
+class InlineBookmarksSymbolProvider {
+
+    constructor(controller) {
+        this.controller = controller;
+    }
+
+    provideDocumentSymbols(document, token) {
+        if (!settings.extensionConfig().view.enableSymbols) return [];
+
+        return this.controller.getBookmarksForDocument(document).map(b => {
+            return new vscode.DocumentSymbol(
+                b.text || b.style,
+                b.style,
+                vscode.SymbolKind.Constant,
+                b.range,
+                b.range
+            );
+        });
+    }
+}
+
 module.exports = {
     InlineBookmarksCtrl: InlineBookmarksCtrl,
     InlineBookmarkTreeDataProvider: InlineBookmarkTreeDataProvider,
+    InlineBookmarksSymbolProvider: InlineBookmarksSymbolProvider,
     NodeType: NodeType
 };

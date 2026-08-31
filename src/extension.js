@@ -8,7 +8,7 @@
 /** imports */
 const vscode = require('vscode');
 const settings = require('./settings');
-const {InlineBookmarksCtrl, InlineBookmarkTreeDataProvider} = require('./features/inlineBookmarks');
+const {InlineBookmarksCtrl, InlineBookmarkTreeDataProvider, InlineBookmarksSymbolProvider} = require('./features/inlineBookmarks');
 const GitIgnore = require('./features/gitignore');
 
 
@@ -79,6 +79,15 @@ function onActivate(context) {
 
     /** register views */
     const treeView = vscode.window.createTreeView('inlineBookmarksExplorer', { treeDataProvider: treeDataProvider });
+
+    /** register document symbol provider - exposes @-tagged bookmarks in VS Code's native
+     *  "Go to Symbol in File" (Ctrl+Shift+O), which already supports fuzzy filtering. */
+    context.subscriptions.push(
+        vscode.languages.registerDocumentSymbolProvider(
+            [{ scheme: 'file' }, { scheme: 'untitled' }],
+            new InlineBookmarksSymbolProvider(auditTags)
+        )
+    );
     /*
     context.subscriptions.push(treeView);
     */

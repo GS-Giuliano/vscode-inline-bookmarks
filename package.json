@@ -20,7 +20,7 @@
     "publisher": "tintinweb",
     "icon": "images/icon.png",
     "engines": {
-        "vscode": "^1.20.2"
+        "vscode": "^1.30.0"
     },
     "categories": [
         "Other"
@@ -246,6 +246,12 @@
                     "type": "boolean",
                     "default": false,
                     "markdownDescription": "Hide items from the bookmark view that match an exclusion defined by a .gitignore file (requires reload)"
+                },
+                "inline-bookmarks.view.enableSymbols": {
+                    "category": "view",
+                    "type": "boolean",
+                    "default": true,
+                    "markdownDescription": "Expose `@`-tagged bookmark comments as document symbols so they show up (and can be fuzzy-filtered) in VS Code's native **Go to Symbol in File** command (`Ctrl+Shift+O` / `Cmd+Shift+O`)."
                 },
                 "inline-bookmarks.default.words.red": {
                     "category": "trigger words",
