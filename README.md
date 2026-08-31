@@ -1,8 +1,4 @@
-[<img width="200" alt="get in touch with Consensys Diligence" src="https://user-images.githubusercontent.com/2865694/56826101-91dcf380-685b-11e9-937c-af49c2510aa0.png">](https://diligence.consensys.net)<br/>
-<sup>
-[[  🌐  ](https://diligence.consensys.net)  [  📩  ](mailto:diligence@consensys.net)  [  🔥  ](https://consensys.github.io/diligence/)]
-</sup><br/><br/>
-
+> **Fork Notice** (GPLv3 §5): This is a fork of [tintinweb/vscode-inline-bookmarks](https://github.com/tintinweb/vscode-inline-bookmarks), modified on 2026-08-31 by [gs-giuliano](https://github.com/GS-Giuliano). It is licensed under the [GNU GPLv3](./LICENSE), same as the original. This fork is **not affiliated with or endorsed by** the original author or ConsenSys Diligence. See [CHANGELOG](./CHANGELOG.md) for the full list of changes, summarized under "New in this fork" below.
 
 # Inline Bookmarks
 
@@ -16,6 +12,11 @@ Code navigation for inline bookmarks made easy.
 Other extensions allow you to set bookmarks with some clicks in the IDE. With Inline Bookmarks you specify custom trigger words inside your documents that are automatically turned into VSCode Bookmarks. They will show up with a customizable gutter icon next to the code lines and are highlighted within the code. Decorations can be customized. An **Inline Bookmarks** View in the Explorer Panel helps you keep track of all your bookmarks. Navigating to the bookmark location is as easy as clicking on an item in the view.
 
 The extension can be used to keep track of development notes and todo's, for document review, as well as log analysis and auditing purposes. Since bookmarks are stored with your documents you can easily share your notes and bookmarks with others.
+
+## New in this fork
+
+* **Fix:** the bookmarks-view "Filter View..." command (`inlineBookmarks.setTreeViewFilterWords`) no longer hides every file. The word-filter regex was previously tested against file nodes too, which have no label, so any active filter emptied the whole tree - [upstream issue #59](https://github.com/tintinweb/vscode-inline-bookmarks/issues/59). It now only matches bookmark labels and keeps a file if any of its bookmarks match.
+* **New:** `@`-tagged bookmark comments are exposed as document symbols, so they show up - and can be fuzzy-filtered - in VS Code's native **Go to Symbol in File** command (`Ctrl+Shift+O` / `Cmd+Shift+O`), alongside regular code symbols. This gives bookmarks a filterable, keyboard-driven list without a separate/custom filter UI. Controlled by `inline-bookmarks.view.enableSymbols` (default: `true`).
 
 ## Tour
 
@@ -53,6 +54,10 @@ command: `inlineBookmarks.showSelectBookmark`
 
 <img width="350" alt="inline_bookmarks_icon" src="https://user-images.githubusercontent.com/2865694/81169692-8b6a7700-8f99-11ea-9ab2-8b121154c99a.gif">
 
+#### Go to Symbol (Ctrl+Shift+O)
+
+Bookmarks are also registered as document symbols, so they appear in VS Code's built-in **Go to Symbol in File** picker (`Ctrl+Shift+O` / `Cmd+Shift+O`) together with the file's regular functions/classes/etc. Type part of a bookmark's tag or comment text to fuzzy-filter down to it - no dedicated Inline Bookmarks filter command needed. Disable with `inline-bookmarks.view.enableSymbols: false`.
+
 #### Bookmarks View
 
 * click on a bookmark to jump to its location
@@ -61,6 +66,7 @@ command: `inlineBookmarks.showSelectBookmark`
 * the bookmarks view will follow your cursor location in the editor. the follow mode can be changed with the configuration option `inline-bookmarks.view.followMode`.
 * jump to next/previous bookmark with commands `inlineBookmarks.jumpToNext`, `inlineBookmarks.jumpToPrevious` (assign your own keyboard shortcut in vscode preferences) 
 * apply custom filter to bookmarks view with command `inlineBookmarks.setTreeViewFilterWords`.
+* alternatively, use `Ctrl+Shift+O` / `Cmd+Shift+O` (see [Go to Symbol](#go-to-symbol-ctrlshifto) above) for a fuzzy-filterable list of bookmarks in the current file.
   * empty list unsets filter
   * takes space- or semicolon-delimited list of regular expressions applied on the items label.
   * affects `jumpToNext`, `jumpToPrevious`

@@ -26,11 +26,11 @@
         "Other"
     ],
     "bugs": {
-        "url": "https://github.com/tintinweb/vscode-inline-bookmarks/issues"
+        "url": "https://github.com/GS-Giuliano/vscode-inline-bookmarks/issues"
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/tintinweb/vscode-inline-bookmarks"
+        "url": "https://github.com/GS-Giuliano/vscode-inline-bookmarks"
     },
     "activationEvents": [
         "*",
